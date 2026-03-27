@@ -1,0 +1,212 @@
+Step 1: Superuser Create करें (Admin User)
+पहले एक admin user बनाएं जो सब कुछ manage कर सके:
+
+Username, email, और password enter करें। Role automatically 'user' होगा, लेकिन आप इसे बाद में admin में change कर सकते हैं।
+
+Step 2: Server Start करें
+Server http://127.0.0.1:8000 पर चलेगा।
+
+Step 3: Admin Panel में Data Create करें
+Admin panel: http://127.0.0.1:8000/admin/
+
+Login करें अपने superuser से।
+
+Tenant Create करें:
+"Tenants" पर click करें
+"Add Tenant" click करें
+Name भरें (जैसे: "My Company")
+Save करें
+Partner Create करें:
+"Partners" पर click करें
+"Add Partner" click करें
+Name भरें (जैसे: "ABC Corp")
+Save करें
+Custom User Create करें:
+"Custom users" पर click करें
+"Add Custom user" click करें
+Username, email, password भरें
+Role select करें (primary/secondary/admin/user)
+Save करें
+User-Tenant-Partner Mapping Create करें:
+"User tenant partner mappings" पर click करें
+"Add User tenant partner mapping" click करें
+User, Tenant, Partner select करें
+Primary/Secondary checkboxes set करें
+Save करें
+Step 4: APIs Use करें (Postman में)
+Authentication:
+सबसे पहले token generate करें:
+
+POST: http://127.0.0.1:8000/api-token-auth/
+Body: {"username": "your_username", "password": "your_password"}
+Response में token मिलेगा
+Headers में: Authorization: Token your_token
+
+Primary User Select API:
+GET: http://127.0.0.1:8000/api/v1/users/primary/
+
+Shows eligible primary users for tenants
+POST: http://127.0.0.1:8000/api/v1/users/primary/
+
+Body: {"user_id": 1, "tenant_id": 1}
+Sets primary user for tenant
+Task APIs:
+Tasks List/Create:
+GET: http://127.0.0.1:8000/api/v1/tasks/
+POST: http://127.0.0.1:8000/api/v1/tasks/
+Body: {
+"title": "My Task",
+"description": "Task description",
+"priority": "high",
+"assigned_to_user": 2,
+"approver": 3,
+"task_deadline": "2026-04-01T10:00:00Z",
+"approval_deadline": "2026-03-30T10:00:00Z"
+}
+Task Detail/Update/Delete:
+GET/PUT/DELETE: http://127.0.0.1:8000/api/v1/tasks/{id}/
+Task Comments:
+GET: http://127.0.0.1:8000/api/v1/tasks/{id}/comments/
+POST: http://127.0.0.1:8000/api/v1/tasks/{id}/comments/
+Body: {"comment": "My comment"}
+Task Approvals:
+GET: http://127.0.0.1:8000/api/v1/tasks/{id}/approvals/
+POST: http://127.0.0.1:8000/api/v1/tasks/{id}/approvals/
+Body: {"status": "approved", "reason": "Looks good"}
+Task Attachments:
+GET: http://127.0.0.1:8000/api/v1/tasks/{id}/attachments/
+POST: http://127.0.0.1:8000/api/v1/tasks/{id}/attachments/
+Form data: file (upload file)
+Workflow समझें:
+Task Create: कोई भी user task create कर सकता है
+Assignment: Task को user को assign किया जाता है
+Approval: Approver को approval के लिए भेजा जाता है
+Status Changes: new → assigned → in_progress → pending_approval → approved/rejected → closed
+Deadlines: Task और approval deadlines check होती हैं
+Notifications: Email notifications भेजी जाती हैं
+Custom User Roles:
+Primary: Tenant का main user
+Secondary: Backup user
+Admin: सब कुछ manage कर सकता है
+User: Normal user
+Important Points:
+हर task का tenant-based filtering होता है
+Primary user selection API से tenant के लिए primary user set किया जाता है
+Overdue tasks automatically check होती हैं
+CSV export भी available है
+अगर कोई problem आए तो बताएं, मैं fix कर दूँगा! 🚀
+
+Grok Code Fast 1 • 1x
+
+
+
+
+
+
+
+
+
+
+
+
+--------------------------------------------------------------------
+ठीक है, मैं आपको सब कुछ detail में Hindi में explain करता हूँ। आपका confusion clear हो जाएगा। यह system एक business workflow है जहाँ companies (tenants) और उनके partners के बीच tasks manage होती हैं।
+
+सबसे पहले: Basic Concepts समझें
+1. Tenant क्या है?
+Tenant = एक कंपनी या organization
+जैसे: "ABC Pvt Ltd" या "XYZ Corporation"
+यह main company होती है जिसके लिए सब कुछ manage होता है
+2. Partner क्या है?
+Partner = Tenant की साथ काम करने वाली दूसरी company
+जैसे: अगर ABC Pvt Ltd (tenant) है, तो उसके साथ काम करने वाली "Tech Solutions Inc" partner हो सकती है
+Partner tenant को services provide करती है
+3. क्यों Partner की जरूरत?
+Business में अक्सर एक company दूसरे companies के साथ partnership में काम करती है
+जैसे: IT company (partner) software develop करती है client company (tenant) के लिए
+Tasks partner और tenant के बीच shared होती हैं
+System Architecture समझें:
+User Roles:
+Primary User: Tenant का main responsible person (जो decisions लेता है)
+Secondary User: Backup person (अगर primary busy है)
+Admin: System का admin (सब कुछ control करता है)
+User: Normal employee
+User-Tenant-Partner Mapping:
+एक user एक ही समय में multiple tenants और partners के साथ connected हो सकता है:
+
+Real World Example:
+मान लीजिए:
+
+Tenant: "Reliance Industries" (बड़ी कंपनी)
+Partner: "TCS" (IT services provider)
+Users:
+Rajesh (Primary) - Reliance का project manager
+Priya (Secondary) - Backup manager
+Amit (User) - Developer
+Workflow:
+Reliance (tenant) TCS (partner) को task देता है
+Rajesh (primary) task approve करता है
+Priya (secondary) monitor करती है
+Amit task complete करता है
+Database Structure:
+Models और उनके Relationships:
+क्यों यह Structure?
+Business Reasons:
+Multi-tenancy: एक user कई companies में काम कर सकता है
+Role-based Access: हर combination में अलग role
+Flexibility: Partner change हो सकता है, users move हो सकते हैं
+Security: User सिर्फ assigned tenants/partners में access पाता है
+Example Scenarios:
+Scenario 1: Employee Transfer
+
+John ABC Corp में primary था
+अब XYZ Ltd में secondary बन गया
+Mapping update हो जाता है
+Scenario 2: New Partner
+
+ABC Corp नए partner "Infosys" के साथ deal करती है
+नए mappings create होते हैं
+Scenario 3: Task Assignment
+
+Task सिर्फ relevant tenant-partner combination के users को show होती है
+Primary user approve करता है, secondary monitor करता है
+APIs में कैसे काम करता है:
+Primary User Selection:
+GET /api/v1/users/primary/ - Shows कौन कौन primary बन सकता है
+POST /api/v1/users/primary/ - Sets "यह user इस tenant का primary है"
+Task Filtering:
+Tasks automatically tenant के based filter होती हैं
+User सिर्फ अपने assigned tenant-partner combinations के tasks देख सकता है
+Summary:
+Tenant = Main Company
+Partner = Service Provider Company
+User = Employee with roles
+Mapping = कौन किसके साथ क्या role में है
+
+यह structure enterprise software में बहुत common है जहाँ complex business relationships manage करनी होती हैं। अब आप समझ गए होंगे कि क्यों इतने models हैं!
+
+कोई और question है? 🤔
+
+Grok Code Fast 1 • 1x
+
+
+
+Tenant (कंपनी)
+├── Contacts (कंपनी के लोग)
+├── Primary User (कंपनी का मुख्य आदमी)
+└── Tasks (कंपनी के काम)
+
+Partner (साथी कंपनी)
+└── काम tenant के साथ
+
+CustomUser (लोग)
+├── Role (primary/secondary/admin/user)
+├── Multiple Tenants (कई कंपनियों में)
+└── Multiple Partners (कई साथियों के साथ)
+
+UserTenantPartnerMapping
+├── User + Tenant + Partner का combination
+├── Is_Primary (यह user इस combination में primary है?)
+└── Is_Secondary (यह user secondary है?)
+
+  
